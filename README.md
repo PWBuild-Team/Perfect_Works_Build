@@ -3,7 +3,7 @@ Xenogears Perfect Works Build: Includes an improved translation, rebalanced game
 
 Download the latest release here:
 
-https://github.com/NoharOSP/Perfect_Works_Build/releases/tag/0.12.0
+https://github.com/NoharOSP/Perfect_Works_Build/releases/tag/0.12.1
 
 For more in-depth information about the build, visit the wiki:
 
@@ -104,6 +104,15 @@ DISCLAIMER:
 
 ## Version history
 
+### Version 0.12.1
+
+11/28/2026
+
+- Presentational issues with the text during the opening sequence has been fixed when the script, undub, and Japanese control settings are used together.
+- Fixed Citan's house signpost graphic.
+- Fixed camera rotations when entering the Nisan cathedral.
+- Fixed arrow in battle dialogue.
+
 ### Version 0.12.0
 
 11/22/2026
@@ -184,8 +193,9 @@ DM or tag here if you want immediate feedback on Twitter:
 - [SadNES cITy Translations](https://sadnescity.it/): Xenogears translation tools
 - Joshua MacDonald: xdelta
 - FFMaster: Fast text code
-- RyleFury: Deus bug fix, softsub tools
+- RyleFury: Deus bug fix, softsub tools, battle arrow fix
 - Sephiroth1311: Deus bug fix, metric system patch
 - FourthStrongest: Testing
+- Gemini: Battle arrow fix
 
 
