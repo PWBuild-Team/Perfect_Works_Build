@@ -62,6 +62,14 @@ void fileEditor::scriptEdits() {
 			metricEditor::compMenuEdit();
 		}
 	}
+	if (windowHandler::itemspellsticked == BST_CHECKED) {
+		if (patchProcessor::num == 1) {
+			std::filesystem::copy("Script_items", "temp", std::filesystem::copy_options::overwrite_existing);
+		}
+		if (patchProcessor::num == 2) {
+			std::filesystem::copy("Script_items2", "temp", std::filesystem::copy_options::overwrite_existing);
+		}
+	}
 }
 
 void fileEditor::audioEdits() {

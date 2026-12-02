@@ -67,22 +67,11 @@ void patchVerifier::gameplayVerify() {
 	}
 	if (windowHandler::itemspellsticked == BST_CHECKED) {
 		Window::log_file << "Rebalanced items/party directory found." << std::endl;
-		// Check if the items/script hybrid patch needs to be applied
-		if (windowHandler::scriptticked == BST_CHECKED) {
-			if (patchProcessor::num == 1) {
-				patchProcessor::itemspellsName = "Script_items";
-			}
-			if (patchProcessor::num == 2) {
-				patchProcessor::itemspellsName = "Script_items2";
-			}
+		if (patchProcessor::num == 1) {
+			patchProcessor::itemspellsName = "items1";
 		}
-		else {
-			if (patchProcessor::num == 1) {
-				patchProcessor::itemspellsName = "items1";
-			}
-			if (patchProcessor::num == 2) {
-				patchProcessor::itemspellsName = "items2";
-			}
+		if (patchProcessor::num == 2) {
+			patchProcessor::itemspellsName = "items2";
 		}
 	}
 	if (windowHandler::deathblowsticked == BST_CHECKED) {
@@ -167,14 +156,11 @@ void patchVerifier::storyVerify() {
 	}
 	if (windowHandler::scriptticked == BST_CHECKED) {
 		Window::log_file << "Retranslated script directory found." << std::endl;
-		// Check if items/spells and script hybrid won't be applied
-		if (!windowHandler::itemspellsticked == BST_CHECKED) {
-			if (patchProcessor::num == 1) {
-				patchProcessor::scriptName = "script1";
-			}
-			if (patchProcessor::num == 2) {
-				patchProcessor::scriptName = "script2";
-			}
+		if (patchProcessor::num == 1) {
+			patchProcessor::scriptName = "script1";
+		}
+		if (patchProcessor::num == 2) {
+			patchProcessor::scriptName = "script2";
 		}
 	}
 	if (windowHandler::instantticked == BST_CHECKED) {
