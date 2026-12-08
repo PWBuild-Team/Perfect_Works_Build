@@ -171,6 +171,7 @@
     <ClInclude Include="main.h" />
     <ClInclude Include="metricEditor.h" />
     <ClInclude Include="monsterEditor.h" />
+    <ClInclude Include="scriptFileEditor.h" />
     <ClInclude Include="windowPainter.h" />
     <ClInclude Include="partyStatEditor.h" />
     <ClInclude Include="patchProcessor.h" />
@@ -205,6 +206,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="metricEditor.cpp" />
     <ClCompile Include="monsterEditor.cpp" />
+    <ClCompile Include="scriptFileEditor.cpp" />
     <ClCompile Include="windowPainter.cpp" />
     <ClCompile Include="partyStatEditor.cpp" />
     <ClCompile Include="patchProcessor.cpp" />

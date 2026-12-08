@@ -27,6 +27,8 @@ void fileEditor::gameplayEdits() {
 	}
 	if (windowHandler::itemspellsticked == BST_CHECKED) {
 		gameplayFileEditor::battleFileEdits();
+		gameplayFileEditor::menuFileEdits("2593.unk8");
+		gameplayFileEditor::menuFileEdits("3958.unk8");
 	}
 }
 
@@ -40,6 +42,19 @@ void fileEditor::scriptEdits() {
 		}
 	}
 	if (windowHandler::scriptticked == BST_CHECKED) {
+		scriptFileEditor::menuFileEdits("2593.unk8");
+		scriptFileEditor::menuFileEdits("3958.unk8");
+		if (windowHandler::itemspellsticked == BST_CHECKED) {
+			fileSystemTools::toGameFiles();
+			if (patchProcessor::num == 1) {
+				std::filesystem::copy("Script_items", "temp", std::filesystem::copy_options::overwrite_existing);
+			}
+			if (patchProcessor::num == 2) {
+				std::filesystem::copy("Script_items2", "temp", std::filesystem::copy_options::overwrite_existing);
+			}
+			balanceScriptMenu("2593.unk8");
+			balanceScriptMenu("3958.unk8");
+		}
 		fileSystemTools::toTemp();
 		// Decompress file
 		int batch_decompress = Window::commandHandler("..\\..\\Tools\\xenopack.exe -u 2614");
@@ -60,14 +75,6 @@ void fileEditor::scriptEdits() {
 		if (windowHandler::itemspellsticked == BST_CHECKED) {
 			metricEditor::decompMenuEdit();
 			metricEditor::compMenuEdit();
-		}
-	}
-	if (windowHandler::itemspellsticked == BST_CHECKED) {
-		if (patchProcessor::num == 1) {
-			std::filesystem::copy("Script_items", "temp", std::filesystem::copy_options::overwrite_existing);
-		}
-		if (patchProcessor::num == 2) {
-			std::filesystem::copy("Script_items2", "temp", std::filesystem::copy_options::overwrite_existing);
 		}
 	}
 }
@@ -250,3 +257,31 @@ void fileEditor::editTextSpeed(std::string file) {
 	fileContents.close();
 }
 
+
+void fileEditor::balanceScriptMenu(std::string menuFile) {
+	fileSystemTools::toTemp();
+	// Decompress file
+	if (menuFile == "2593.unk8") {
+		int batch_decompress = system("..\\..\\Tools\\xenopack.exe -u 2593.unk8");
+	}
+	if (menuFile == "3958.unk8") {
+		int batch_decompress = system("..\\..\\Tools\\xenopack.exe -u 3958.unk8");
+	}
+	// Copy files
+	std::filesystem::current_path("..\\");
+	if (menuFile == "2593.unk8") {
+		std::filesystem::copy("item_script_subfiles\\2593", "temp", std::filesystem::copy_options::update_existing);
+	}
+	if (menuFile == "3958.unk8") {
+		std::filesystem::copy("item_script_subfiles\\3958", "temp", std::filesystem::copy_options::update_existing);
+	}
+	// Recompress file
+	fileSystemTools::toTemp();
+	if (menuFile == "2593.unk8") {
+		int batch_recompress = system("..\\..\\Tools\\xenopack.exe -p 2593.unk8");
+	}
+	if (menuFile == "3958.unk8") {
+		int batch_recompress = system("..\\..\\Tools\\xenopack.exe -p 3958.unk8");
+	}
+	gameFileTools::removeMenuDecomp();
+}

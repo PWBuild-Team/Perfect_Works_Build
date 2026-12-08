@@ -20,3 +20,14 @@ void gameFileTools::remove2614Decomp() {
 		remove(fileName.c_str());
 	}
 }
+
+void gameFileTools::removeMenuDecomp() {
+	// Remove decompressed files
+	for (int i = 0; i < 8; i++) {
+		std::string num = std::to_string(i);
+		std::string fileName = "file" + num;
+		if (std::filesystem::exists(fileName)) {
+			remove(fileName.c_str());
+		}
+	}
+}

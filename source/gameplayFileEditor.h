@@ -10,5 +10,6 @@ public:
 	static void expRateEdits(std::string file);
 	static void removeCap(std::string file);
 	static void battleFileEdits();
+	static void menuFileEdits(std::string menuFile);
 };
 

@@ -10,6 +10,7 @@
 #include "helper/gameFileTools.h"
 #include "helper/fileSystemTools.h"
 #include "gameplayFileEditor.h"
+#include "scriptFileEditor.h"
 #include "helper/dataTools.h"
 #include "metricEditor.h"
 
@@ -26,6 +27,7 @@ public:
 	static void makeSLUS(std::string romFile);
 	static void exeEdits(std::string file);
 	static void editTextSpeed(std::string file);
+	static void balanceScriptMenu(std::string file);
 
 	// Global variables
 public: 
