@@ -245,7 +245,7 @@ int Window::commandHandler(std::string cmd) {
 	outputFile.close();
 	std::filesystem::remove(tempPath);
 	log_file << "Exit code: " << exitCode << std::endl;
-	if (exitCode != 0) {
+	if (exitCode != 0 && (!cmd.contains("xenocomp") && !cmd.contains("xenopack"))) {
 		log_file << "ERROR: Non-zero code used. Check the BIN or the rest of the log for errors." << std::endl;
 	}
 	return exitCode;

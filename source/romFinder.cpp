@@ -1,5 +1,8 @@
+#pragma warning(disable : 4996)
+
 #include "pch.h"
 #include "romFinder.h"
+
 
 void romFinder::browseFiles() {
 	ZeroMemory(&ofn, sizeof(ofn));
@@ -74,6 +77,8 @@ void romFinder::searchCD(std::string path) {
 	discNum = 0;
 	std::ifstream file;
 	int byte = -1;
+	// Verify checksum
+	// discNum = checksumCalc(path);
 	file.open(path, std::ios::binary);
 	while (!file.bad()) {
 		file.read(reinterpret_cast<char*>(&buffer), sizeof(buffer));
@@ -140,3 +145,29 @@ bool romFinder::getFound() {
 int romFinder::getDisc() {
 	return discNum;
 }
+
+/*
+int romFinder::checksumCalc(std::string path) {
+	std::ifstream file(path, std::ios::in | std::ios::binary | std::ios::ate);
+	if (!file.is_open()) {
+		Window::log_file << "The selected file is already in use." << std::endl;
+		MessageBox(Window::winHwnd, L"The selected file is already in use.", L"Error", MB_ICONERROR);
+	}
+	fileSize = std::filesystem::file_size(path);
+	char *memBlock = new char[fileSize];
+	file.seekg(0, std::ios::beg);
+	file.read(memBlock, fileSize);
+	file.close();
+	unsigned char result[MD5_DIGEST_LENGTH];
+	MD5((unsigned char*)memBlock, fileSize, result);
+	delete[] memBlock;
+	int num = 0;
+	if (result == discOneCS) {
+		num = 1;
+	}
+	if (result == discTwoCS) {
+		num = 2;
+	}
+	return num;
+}
+*/

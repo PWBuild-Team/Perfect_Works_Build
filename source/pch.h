@@ -16,5 +16,7 @@
 #include <iomanip>
 #include <sstream>
 #include <iostream>
+#include <openssl/md5.h>
 
 #endif //PCH_H
+
