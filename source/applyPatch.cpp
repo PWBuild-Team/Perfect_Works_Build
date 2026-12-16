@@ -45,6 +45,14 @@ bool applyPatch::patch() {
 		return false;
 	}
 	else {
+		// Update sector count
+		Window::log_file << "Writing updated sector count (file size divided by 2352) to the ROM's PVD." << std::endl;
+		int sectorCount = fileSize / 2352;
+		std::ofstream file;
+		file.open(fileName, std::ios::in | std::ios::out | std::ios::ate);
+		file.seekp(37736, 0);
+		file.write(reinterpret_cast<const char *>(&sectorCount), sizeof(sectorCount));
+		file.close();
 		Window::log_file << "xenoiso executed successfully. Returning completion message." << std::endl;
 		return true;
 	}
