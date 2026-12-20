@@ -21,6 +21,7 @@ void romFinder::browseFiles() {
 		Window::log_file << "Original ROM file size: " << std::filesystem::file_size(path) << " bytes" << std::endl;
 		// Check for Xenogears bin files
 		searchCD(path);
+		SetWindowText(Window::winHwnd, Window::title);
 		if (getFound()) {
 			Window::log_file << "\"XENOGEARS\" has been found in the header. Determine disc number." << std::endl;
 			Window::discNum = getDisc();
@@ -35,7 +36,6 @@ void romFinder::browseFiles() {
 			}
 		}
 		else {
-			Window::log_file << "\"XENOGEARS\" was not found in the disc header." << std::endl;
 			romErrorMsg();
 		}
 	}
@@ -68,7 +68,7 @@ void romFinder::setPathText(std::string path, int num) {
 
 void romFinder::romErrorMsg() {
 	Window::log_file << "The selected file is not a valid Xenogears ROM." << std::endl;
-	MessageBox(Window::winHwnd, L"The bin is not valid.", L"Error", MB_ICONERROR);
+	MessageBox(Window::winHwnd, L"The selected file is not a valid Xenogears ROM.", L"Error", MB_ICONERROR);
 }
 
 void romFinder::searchCD(std::string path) {
@@ -78,64 +78,8 @@ void romFinder::searchCD(std::string path) {
 	std::ifstream file;
 	int byte = -1;
 	// Verify checksum
-	// discNum = checksumCalc(path);
-	file.open(path, std::ios::binary);
-	while (!file.bad()) {
-		file.read(reinterpret_cast<char*>(&buffer), sizeof(buffer));
-		byte += 1;
-		// Check to see if the function has passed the header
-		if (file.eof() || byte > 37704) {
-			break;
-		}
-		// Find "XENOGEARS" in the ROM header
-		if (buffer == 'X') {
-			xenoFound = true;
-			while (!discFound1 || !discFound2) {
-				file.read(reinterpret_cast<char*>(&buffer), sizeof(buffer));
-				byte += 1;
-				if (byte == 37736) {
-					findDiscNum(path);
-					break;
-				}
-			}
-		}
-	}
-	file.close();
-}
-
-void romFinder::findDiscNum(std::string path) {
-	int val = (int)buffer;
-	Window::log_file << "Disc number: " << val << std::endl;
-	// Determine disc number through the first file difference
-	if (val == 178) {
-		discNum = 1;
-		discFound1 = true;
-		fileSize = std::filesystem::file_size(path);
-		if (fileSize == (718738272 - postgapBytes)) {
-			padDisc1 = true;
-			Window::log_file << "Disc 1 ROM found is missing its postgap data." << std::endl;
-		}
-		else if (fileSize != 718738272) {
-			Window::log_file << "Disc 1 file size is incorrect. Expected 718738272 bytes, found " << fileSize << "." << std::endl;
-			xenoFound = false;
-		}
-	}
-	else if (val == 207) {
-		discNum = 2;
-		discFound2 = true;
-		fileSize = std::filesystem::file_size(path);
-		if (fileSize == (688700880 - postgapBytes)) {
-			padDisc2 = true;
-			Window::log_file << "Disc 2 ROM found is missing its postgap data." << std::endl;
-		}
-		else if (fileSize != 688700880) {
-			Window::log_file << "Disc 2 file size is incorrect. Expected 688700880 bytes, found " << fileSize << "." << std::endl;
-			xenoFound = false;
-		}
-	}
-	else {
-		Window::log_file << "Disc number byte is incorrect. Expected 178 (disc 1) or 207 (disc 2)." << std::endl;
-	}
+	SetWindowText(Window::winHwnd, L"Verifying checksum...");
+	discNum = checksumCalc(path);
 }
 
 bool romFinder::getFound() {
@@ -146,7 +90,7 @@ int romFinder::getDisc() {
 	return discNum;
 }
 
-/*
+
 int romFinder::checksumCalc(std::string path) {
 	std::ifstream file(path, std::ios::in | std::ios::binary | std::ios::ate);
 	if (!file.is_open()) {
@@ -161,13 +105,28 @@ int romFinder::checksumCalc(std::string path) {
 	unsigned char result[MD5_DIGEST_LENGTH];
 	MD5((unsigned char*)memBlock, fileSize, result);
 	delete[] memBlock;
+	std::string hash = makeMD5(result, MD5_DIGEST_LENGTH);
 	int num = 0;
-	if (result == discOneCS) {
+	if (hash == discOneCS) {
 		num = 1;
+		xenoFound = true;
 	}
-	if (result == discTwoCS) {
+	else if (hash == discTwoCS) {
 		num = 2;
+		xenoFound = true;
+	}
+	else {
+		Window::log_file << "Checksum found does not match either Xenogears disc." << std::endl;
+		xenoFound = false;
 	}
 	return num;
 }
-*/
+
+std::string romFinder::makeMD5(unsigned char* md, long size) {
+	std::stringstream result;
+	for (int i = 0; i < size; i++) {
+		result << std::hex << std::setw(2) << std::setfill('0') << (int)md[i];
+	}
+	std::string fin = result.str();
+	return fin;
+}

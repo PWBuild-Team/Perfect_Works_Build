@@ -5,13 +5,6 @@ void patchProcessor::prepare(int discNum, std::string path) {
 	num = discNum;
 	filePath = path;
 	space = false;
-	bool needsPostgap = false;
-	if (discNum == 1) {
-		needsPostgap = romFinder::padDisc1;
-	}
-	if (discNum == 2) {
-		needsPostgap = romFinder::padDisc2;
-	}
 	Window::log_file << "Preparing disc " << discNum << std::endl;
 	SetWindowText(Window::winHwnd, L"Preparing...");
 	// Work around path names with whitespace.
@@ -19,13 +12,6 @@ void patchProcessor::prepare(int discNum, std::string path) {
 	if (path.find(' ') != std::string::npos) {
 		Window::log_file << "Whitespace characters found. Creating a copy of the ROM inside the home directory." << std::endl;
 		removeWhitespace();
-	}
-	else if (needsPostgap) {
-		Window::log_file << "Creating a duplicate of the ROM inside the home directory to add padding to." << std::endl;
-		removeWhitespace();
-	}
-	if (needsPostgap) {
-		addPostgap();
 	}
 	std::filesystem::current_path(Window::home);
 	if (gamefileVerify()) {
@@ -59,41 +45,6 @@ void patchProcessor::removeWhitespace() {
 	dst << src.rdbuf();
 	Window::log_file << "Copying completed." << std::endl;
 	space = true;
-}
-
-void patchProcessor::addPostgap() {
-	// Append the 2-second (150 sector) postgap that some dumps omit
-	SetWindowText(Window::winHwnd, L"Padding...");
-	Window::log_file << "Padding the ROM." << std::endl;
-	int sectorSize = 2352;
-	int gapSectors = romFinder::postgapBytes / sectorSize;
-	std::fstream tempROM;
-	tempROM.open(tempPath, std::ios::binary | std::ios::in | std::ios::out);
-	// Continue the sector addresses (BCD minute/second/frame) from the last sector
-	unsigned char header[16];
-	tempROM.seekg(-sectorSize, std::ios::end);
-	tempROM.read(reinterpret_cast<char*>(header), sizeof(header));
-	auto fromBcd = [](unsigned char b) { 
-		return (b >> 4) * 10 + (b & 0x0F); 
-	};
-	auto toBcd = [](int v) { 
-		return static_cast<char>(((v / 10) << 4) | (v % 10)); 
-	};
-	int prevFrame = (fromBcd(header[12]) * 60 + fromBcd(header[13])) * 75 + fromBcd(header[14]);
-	tempROM.seekp(0, std::ios::end);
-	for (int i = 1; i <= gapSectors; i++) {
-		// Empty mode 2 sector as in Redump dumps
-		std::vector<char> sector(sectorSize, 0);
-		std::fill(sector.begin() + 1, sector.begin() + 11, static_cast<char>(0xFF));
-		int frame = prevFrame + i;
-		sector[12] = toBcd(frame / 4500);
-		sector[13] = toBcd((frame / 75) % 60);
-		sector[14] = toBcd(frame % 75);
-		sector[15] = 2;
-		tempROM.write(sector.data(), sectorSize);
-	}
-	tempROM.close();
-	Window::log_file << "Postgap appended to the duplicate ROM. New ROM size: " << std::filesystem::file_size(tempPath) << std::endl;
 }
 
 bool patchProcessor::gamefileVerify() {
